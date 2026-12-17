@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useMidi } from './hooks/useMidi';
 import { SequencerPage } from './components/SequencerPage';
 import { SamplerPage } from './components/SamplerPage';
@@ -40,6 +40,9 @@ function App() {
     connectedDevice,
     connectToDevice,
     availableInputs,
+    setOnNoteOnCallback,
+    setOnNoteOffCallback,
+    setOnControlChangeCallback,
   } = useMidi();
 
   // Handle pad click - send MIDI note based on firmware protocol
@@ -92,6 +95,47 @@ function App() {
     sendNoteOn(note, 127);
     setTimeout(() => sendNoteOff(note), 200);
   }, [sendNoteOn, sendNoteOff]);
+
+  // Set up MIDI input callbacks for hardware sync
+  useEffect(() => {
+    setOnNoteOnCallback((note: number, velocity: number) => {
+      // Handle note on from hardware - update UI state
+      console.log(`Hardware Note On: ${note} vel ${velocity}`);
+      setActivePads(prev => new Set(prev).add(note));
+    });
+
+    setOnNoteOffCallback((note: number) => {
+      // Handle note off from hardware - update UI state
+      console.log(`Hardware Note Off: ${note}`);
+      setActivePads(prev => {
+        const next = new Set(prev);
+        next.delete(note);
+        return next;
+      });
+    });
+
+    setOnControlChangeCallback((controller: number, value: number) => {
+      // Handle control change from hardware - update encoder values
+      console.log(`Hardware CC: ${controller} = ${value}`);
+      
+      // Map controller numbers to encoder indices (assuming CC 75-78 for encoders)
+      if (controller >= 75 && controller <= 78) {
+        const encoderIndex = controller - 75;
+        setEncoderValues(prev => {
+          const next = [...prev];
+          next[encoderIndex] = value;
+          return next;
+        });
+      }
+    });
+
+    return () => {
+      // Cleanup callbacks on unmount
+      setOnNoteOnCallback(null);
+      setOnNoteOffCallback(null);
+      setOnControlChangeCallback(null);
+    };
+  }, [setOnNoteOnCallback, setOnNoteOffCallback, setOnControlChangeCallback]);
 
   if (!isMidiSupported) {
     return (
