@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useMidi } from './hooks/useMidi';
 import { SequencerPage } from './components/SequencerPage';
 import { SamplerPage } from './components/SamplerPage';
+import { SettingsPage } from './components/SettingsPage';
 
 // Pad definitions from the app screenshot + firmware note mapping
 // Firmware: notes 20-35 for pads (key - 'A' + 20), CC 75-78 for encoders, CC 30-37 for side buttons
@@ -19,7 +20,7 @@ const ENCODER_CCS = [75, 76, 77, 78];
 // Side button notes from firmware (key - 'A' + 20 + noteStep * 16)
 const SIDE_BUTTON_NOTES = [20, 21, 22, 23]; // shift + 3 side buttons
 
-type ViewType = 'performance' | 'sequencer' | 'sampler';
+type ViewType = 'performance' | 'sequencer' | 'sampler' | 'settings';
 
 function App() {
   const [currentView, setCurrentView] = useState<ViewType>('performance');
@@ -128,7 +129,13 @@ function App() {
         >
           ♫
         </div>
-        <div className="sidebar-icon" title="Settings">⚙</div>
+        <div 
+          className={`sidebar-icon ${currentView === 'settings' ? 'active' : ''}`} 
+          title="Settings"
+          onClick={() => setCurrentView('settings')}
+        >
+          ⚙
+        </div>
       </nav>
 
       {/* Main Content */}
@@ -283,6 +290,14 @@ function App() {
 
         {currentView === 'sampler' && (
           <SamplerPage />
+        )}
+
+        {currentView === 'settings' && (
+          <SettingsPage 
+            availableInputs={availableInputs}
+            connectedDevice={connectedDevice}
+            connectToDevice={connectToDevice}
+          />
         )}
 
         {/* MIDI Device Status */}

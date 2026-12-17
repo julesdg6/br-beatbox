@@ -657,3 +657,127 @@ body {
   color: #666;
   font-size: 0.9rem;
 }
+
+/* ── Settings Page ─────────────────────── */
+.settings-page {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+.settings-header {
+  background: var(--teal);
+  color: white;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.settings-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.5rem;
+}
+
+.settings-header p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.settings-section {
+  background: var(--panel-white);
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.settings-section h3 {
+  margin-top: 0;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.setting-item label {
+  font-weight: 700;
+  min-width: 150px;
+}
+
+.setting-select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.setting-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px;
+  background: white;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.about-info {
+  background: white;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.about-info p {
+  margin: 4px 0;
+}
+
+.about-info a {
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.about-info a:hover {
+  text-decoration: underline;
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shortcut-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  background: white;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.shortcut-item kbd {
+  background: var(--border);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-weight: 700;
+  min-width: 60px;
+  text-align: center;
+}
