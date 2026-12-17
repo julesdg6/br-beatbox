@@ -175,7 +175,7 @@ body {
   grid-template-columns: 200px 1fr;
   gap: 20px;
   padding: 20px;
-  overflow: auto;
+  overflow: hidden;
 }
 
 /* Left column: PROJECT, XY, GROUPS */
@@ -360,7 +360,9 @@ body {
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  height: calc(100vh - 120px);
+  overflow: hidden;
 }
 
 .sequencer-header {
@@ -391,10 +393,11 @@ body {
 .sequencer-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 8px;
+  gap: 6px;
   background: var(--panel-white);
-  padding: 16px;
+  padding: 12px;
   border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .seq-step {
@@ -456,8 +459,10 @@ body {
 
 .pattern-list {
   background: var(--panel-white);
-  padding: 16px;
+  padding: 12px;
   border-radius: 8px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .pattern-list h3 {
@@ -492,7 +497,9 @@ body {
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  height: calc(100vh - 120px);
+  overflow-y: auto;
 }
 
 .sampler-header {
