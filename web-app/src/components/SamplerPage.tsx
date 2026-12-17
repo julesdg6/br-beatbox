@@ -1,10 +1,12 @@
 import { useState, useRef } from 'react';
 import { FileManager } from './FileManager';
+import { SampleEditor } from './SampleEditor';
 
 export function SamplerPage() {
   const [samples, setSamples] = useState<Array<{ name: string; url: string; duration: number }>>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
+  const [editingSample, setEditingSample] = useState<{ name: string; url: string } | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
 
@@ -109,6 +111,12 @@ export function SamplerPage() {
                 <div className="sample-controls">
                   <audio controls src={sample.url} className="sample-audio" />
                   <button 
+                    className="edit-btn"
+                    onClick={() => setEditingSample({ name: sample.name, url: sample.url })}
+                  >
+                    ✂️ Edit
+                  </button>
+                  <button 
                     className="delete-btn"
                     onClick={() => deleteSample(index)}
                   >
@@ -130,6 +138,20 @@ export function SamplerPage() {
       </div>
 
       <FileManager />
+
+      {editingSample && (
+        <SampleEditor
+          sample={editingSample}
+          onSave={(trimmedBlob) => {
+            // Create new sample from trimmed blob
+            const url = URL.createObjectURL(trimmedBlob);
+            const newName = `${editingSample.name} (Trimmed)`;
+            setSamples(prev => [...prev, { name: newName, url, duration: 0 }]);
+            setEditingSample(null);
+          }}
+          onClose={() => setEditingSample(null)}
+        />
+      )}
     </div>
   );
 }
