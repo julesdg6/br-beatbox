@@ -354,3 +354,299 @@ body {
     gap: 8px;
   }
 }
+
+/* ── Sequencer Page ─────────────────────── */
+.sequencer-page {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sequencer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--teal);
+  color: white;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.sequencer-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.tempo-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tempo-slider {
+  width: 150px;
+}
+
+.sequencer-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  background: var(--panel-white);
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.seq-step {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.seq-step:hover {
+  background: var(--orange-light);
+}
+
+.seq-step.active {
+  background: var(--orange);
+  color: white;
+}
+
+.seq-step.current {
+  background: var(--red);
+  transform: scale(1.1);
+}
+
+.pattern-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.pattern-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.save-btn {
+  padding: 8px 16px;
+  background: var(--teal);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pattern-list {
+  background: var(--panel-white);
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.pattern-list h3 {
+  margin-top: 0;
+  color: var(--text-dark);
+}
+
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pattern-btn {
+  padding: 8px;
+  background: var(--orange-light);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+
+.pattern-btn:hover {
+  background: var(--orange);
+  color: white;
+}
+
+/* ── Sampler Page ───────────────────────── */
+.sampler-page {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sampler-header {
+  background: var(--teal);
+  color: white;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.sampler-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.5rem;
+}
+
+.sampler-header p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.recording-section {
+  background: var(--panel-white);
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.record-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.record-btn, .stop-record-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.15s;
+}
+
+.record-btn {
+  background: var(--red);
+  color: white;
+}
+
+.record-btn:hover {
+  background: #d04030;
+}
+
+.stop-record-btn {
+  background: var(--orange);
+  color: white;
+}
+
+.recording-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.recording-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.samples-section {
+  background: var(--panel-white);
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.samples-section h3 {
+  margin-top: 0;
+  color: var(--text-dark);
+}
+
+.samples-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.sample-card {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.sample-info h4 {
+  margin: 0 0 4px 0;
+  color: var(--text-dark);
+}
+
+.sample-info p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.sample-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.sample-audio {
+  flex: 1;
+  height: 32px;
+}
+
+.delete-btn {
+  padding: 6px 12px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.sample-assignment {
+  background: var(--bg-cream);
+  padding: 20px;
+  border-radius: 8px;
+  border: 2px solid var(--teal);
+}
+
+.sample-assignment h3 {
+  margin-top: 0;
+  color: var(--text-dark);
+}
+
+.assignment-info {
+  background: white;
+  padding: 12px;
+  border-radius: 4px;
+  margin-top: 12px;
+}
+
+.assignment-info p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}

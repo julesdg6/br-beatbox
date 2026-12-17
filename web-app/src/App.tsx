@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useMidi } from './hooks/useMidi';
+import { SequencerPage } from './components/SequencerPage';
+import { SamplerPage } from './components/SamplerPage';
 
 // Pad definitions from the app screenshot + firmware note mapping
 // Firmware: notes 20-35 for pads (key - 'A' + 20), CC 75-78 for encoders, CC 30-37 for side buttons
@@ -17,7 +19,10 @@ const ENCODER_CCS = [75, 76, 77, 78];
 // Side button notes from firmware (key - 'A' + 20 + noteStep * 16)
 const SIDE_BUTTON_NOTES = [20, 21, 22, 23]; // shift + 3 side buttons
 
+type ViewType = 'performance' | 'sequencer' | 'sampler';
+
 function App() {
+  const [currentView, setCurrentView] = useState<ViewType>('performance');
   const [currentGroup, setCurrentGroup] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activePads, setActivePads] = useState<Set<number>>(new Set());
@@ -102,148 +107,183 @@ function App() {
     <div className="app">
       {/* Left Sidebar */}
       <nav className="sidebar">
-        <div className="sidebar-icon" title="Menu">☰</div>
-        <div className="sidebar-icon active" title="Pads">⊞</div>
-        <div className="sidebar-icon" title="List">☷</div>
-        <div className="sidebar-icon" title="Music">♫</div>
+        <div 
+          className={`sidebar-icon ${currentView === 'performance' ? 'active' : ''}`} 
+          title="Performance"
+          onClick={() => setCurrentView('performance')}
+        >
+          ⊞
+        </div>
+        <div 
+          className={`sidebar-icon ${currentView === 'sequencer' ? 'active' : ''}`} 
+          title="Sequencer"
+          onClick={() => setCurrentView('sequencer')}
+        >
+          ☷
+        </div>
+        <div 
+          className={`sidebar-icon ${currentView === 'sampler' ? 'active' : ''}`} 
+          title="Sampler"
+          onClick={() => setCurrentView('sampler')}
+        >
+          ♫
+        </div>
         <div className="sidebar-icon" title="Settings">⚙</div>
       </nav>
 
       {/* Main Content */}
       <main className="main">
-        {/* Top Bar */}
-        <div className="top-bar">
-          <div className="track-speed">
-            <span>TRACK SPEED</span>
-            <select value={trackSpeed} onChange={(e) => setTrackSpeed(Number(e.target.value))}>
-              {[60, 90, 120, 140, 160].map(v => (
-                <option key={v} value={v}>{v}</option>
-              ))}
-            </select>
-          </div>
+        {currentView === 'performance' && (
+          <>
+            {/* Top Bar */}
+            <div className="top-bar">
+              <div className="track-speed">
+                <span>TRACK SPEED</span>
+                <select value={trackSpeed} onChange={(e) => setTrackSpeed(Number(e.target.value))}>
+                  {[60, 90, 120, 140, 160].map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="transport-controls">
-            <button
-              className={`transport-btn ${isPlaying ? 'playing' : ''}`}
-              onClick={() => setIsPlaying(!isPlaying)}
-            >
-              {isPlaying ? '⏸' : '▶'}
-            </button>
-            <button className="transport-btn" onClick={() => setIsPlaying(false)}>⏹</button>
-            <button className="transport-btn">⏺</button>
-          </div>
-
-          <div className="master-volume">
-            <span>MASTER VOLUME</span>
-            <select value={masterVolume} onChange={(e) => {
-              setMasterVolume(Number(e.target.value));
-              sendControlChange(7, Number(e.target.value)); // CC 7 = master volume
-            }}>
-              {[0, 25, 50, 75, 100].map(v => (
-                <option key={v} value={v}>{v}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Effect Strip */}
-        <div className="effect-strip">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="effect-knob">
-              <input
-                type="range"
-                className="knob-slider"
-                min="0"
-                max="127"
-                value={effectValues[i]}
-                onChange={(e) => handleEffectChange(i, Number(e.target.value))}
-              />
-              <span className="knob-label">EFFECT {i + 1}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Content Grid */}
-        <div className="content-grid">
-          {/* Left Panel */}
-          <div className="left-panel">
-            <div className="project-header">
-              <span>PROJECT</span>
-              <span className="edit-icon">✎</span>
-            </div>
-
-            <div className="xy-control">
-              <div className="xy-pad" />
-              <span className="xy-label">X/Y</span>
-            </div>
-
-            <div className="group-selector">
-              {GROUPS.map((group, idx) => (
+              <div className="transport-controls">
                 <button
-                  key={idx}
-                  className={`group-btn ${currentGroup === idx ? 'active' : ''}`}
-                  onClick={() => setCurrentGroup(idx)}
+                  className={`transport-btn ${isPlaying ? 'playing' : ''}`}
+                  onClick={() => setIsPlaying(!isPlaying)}
                 >
-                  {group}
+                  {isPlaying ? '⏸' : '▶'}
                 </button>
-              ))}
+                <button className="transport-btn" onClick={() => setIsPlaying(false)}>⏹</button>
+                <button className="transport-btn">⏺</button>
+              </div>
+
+              <div className="master-volume">
+                <span>MASTER VOLUME</span>
+                <select value={masterVolume} onChange={(e) => {
+                  setMasterVolume(Number(e.target.value));
+                  sendControlChange(7, Number(e.target.value)); // CC 7 = master volume
+                }}>
+                  {[0, 25, 50, 75, 100].map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <div className="transport-section">
-              <button className="transport-btn-large" onClick={() => handleSideButton(SIDE_BUTTON_NOTES[0])}>
-                <span>▶</span> LOOP
-              </button>
-              <button className="transport-btn-large" onClick={() => handleSideButton(SIDE_BUTTON_NOTES[1])}>
-                CHOKE
-              </button>
-              <button className="transport-btn-large" onClick={() => handleSideButton(SIDE_BUTTON_NOTES[2])}>
-                SHIFT
-              </button>
-            </div>
-          </div>
-
-          {/* Right Panel: Pad Grid */}
-          <div className="right-panel">
-            <div className="pad-grid">
-              {PAD_ROWS.map((row, rowIdx) =>
-                row.labels.map((label, colIdx) => {
-                  if (!label) return <div key={`${rowIdx}-${colIdx}`} className="pad empty" />;
-
-                  const note = row.notes[colIdx];
-                  const isActive = activePads.has(note);
-                  const isChord = row.type === 'chord';
-
-                  return (
-                    <div
-                      key={`${rowIdx}-${colIdx}`}
-                      className={`pad ${isChord ? 'chord' : ''} ${isActive ? 'active' : ''}`}
-                      onClick={() => handlePadClick(note)}
-                    >
-                      <span className="pad-label">{label}</span>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Encoder controls (4 knobs from firmware) */}
-            <div className="encoder-row">
+            {/* Effect Strip */}
+            <div className="effect-strip">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="encoder-control">
+                <div key={i} className="effect-knob">
                   <input
                     type="range"
+                    className="knob-slider"
                     min="0"
                     max="127"
-                    value={encoderValues[i]}
-                    onChange={(e) => handleEncoderChange(i, Number(e.target.value))}
-                    className="encoder-slider"
+                    value={effectValues[i]}
+                    onChange={(e) => handleEffectChange(i, Number(e.target.value))}
                   />
-                  <span className="encoder-label">ENC {i + 1}</span>
+                  <span className="knob-label">EFFECT {i + 1}</span>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+
+            {/* Content Grid */}
+            <div className="content-grid">
+              {/* Left Panel */}
+              <div className="left-panel">
+                <div className="project-header">
+                  <span>PROJECT</span>
+                  <span className="edit-icon">✎</span>
+                </div>
+
+                <div className="xy-control">
+                  <div className="xy-pad" />
+                  <span className="xy-label">X/Y</span>
+                </div>
+
+                <div className="group-selector">
+                  {GROUPS.map((group, idx) => (
+                    <button
+                      key={idx}
+                      className={`group-btn ${currentGroup === idx ? 'active' : ''}`}
+                      onClick={() => setCurrentGroup(idx)}
+                    >
+                      {group}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="transport-section">
+                  <button className="transport-btn-large" onClick={() => handleSideButton(SIDE_BUTTON_NOTES[0])}>
+                    <span>▶</span> LOOP
+                  </button>
+                  <button className="transport-btn-large" onClick={() => handleSideButton(SIDE_BUTTON_NOTES[1])}>
+                    CHOKE
+                  </button>
+                  <button className="transport-btn-large" onClick={() => handleSideButton(SIDE_BUTTON_NOTES[2])}>
+                    SHIFT
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Panel: Pad Grid */}
+              <div className="right-panel">
+                <div className="pad-grid">
+                  {PAD_ROWS.map((row, rowIdx) =>
+                    row.labels.map((label, colIdx) => {
+                      if (!label) return <div key={`${rowIdx}-${colIdx}`} className="pad empty" />;
+
+                      const note = row.notes[colIdx];
+                      const isActive = activePads.has(note);
+                      const isChord = row.type === 'chord';
+
+                      return (
+                        <div
+                          key={`${rowIdx}-${colIdx}`}
+                          className={`pad ${isChord ? 'chord' : ''} ${isActive ? 'active' : ''}`}
+                          onClick={() => handlePadClick(note)}
+                        >
+                          <span className="pad-label">{label}</span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Encoder controls (4 knobs from firmware) */}
+                <div className="encoder-row">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="encoder-control">
+                      <input
+                        type="range"
+                        min="0"
+                        max="127"
+                        value={encoderValues[i]}
+                        onChange={(e) => handleEncoderChange(i, Number(e.target.value))}
+                        className="encoder-slider"
+                      />
+                      <span className="encoder-label">ENC {i + 1}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {currentView === 'sequencer' && (
+          <SequencerPage 
+            currentGroup={currentGroup}
+            isPlaying={isPlaying}
+            setIsPlaying={setIsPlaying}
+            trackSpeed={trackSpeed}
+            setTrackSpeed={setTrackSpeed}
+          />
+        )}
+
+        {currentView === 'sampler' && (
+          <SamplerPage />
+        )}
 
         {/* MIDI Device Status */}
         <div className="midi-status-bar">
