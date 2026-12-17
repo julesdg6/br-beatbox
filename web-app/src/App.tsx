@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useMidi } from './hooks/useMidi';
-import { SequencerPage } from './components/SequencerPage';
+import { AdvancedSequencerPage } from './components/AdvancedSequencerPage';
 import { SamplerPage } from './components/SamplerPage';
 import { SettingsPage } from './components/SettingsPage';
 
@@ -323,7 +323,7 @@ function App() {
         )}
 
         {currentView === 'sequencer' && (
-          <SequencerPage 
+          <AdvancedSequencerPage 
             currentGroup={currentGroup}
             isPlaying={isPlaying}
             setIsPlaying={setIsPlaying}
