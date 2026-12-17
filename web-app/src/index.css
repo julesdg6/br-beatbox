@@ -338,7 +338,7 @@ body {
 }
 
 /* ── Responsive ─────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .content-grid {
     grid-template-columns: 1fr;
   }
@@ -346,8 +346,11 @@ body {
   .sidebar {
     width: 50px;
   }
-  
+}
+
+@media (max-width: 600px) {
   .pad-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
   }
 }
