@@ -17,6 +17,12 @@ interface UseMidiReturn {
   sendControlChange: (controller: number, value: number) => void;
   isMidiSupported: boolean;
   availableInputs: MidiDevice[];
+  onNoteOn: ((note: number, velocity: number) => void) | null;
+  onNoteOff: ((note: number) => void) | null;
+  onControlChange: ((controller: number, value: number) => void) | null;
+  setOnNoteOnCallback: (callback: ((note: number, velocity: number) => void) | null) => void;
+  setOnNoteOffCallback: (callback: ((note: number) => void) | null) => void;
+  setOnControlChangeCallback: (callback: ((controller: number, value: number) => void) | null) => void;
 }
 
 export const useMidi = (): UseMidiReturn => {
@@ -24,6 +30,11 @@ export const useMidi = (): UseMidiReturn => {
   const [connectedDevice, setConnectedDevice] = useState<MIDIInput | null>(null);
   const [availableInputs, setAvailableInputs] = useState<MidiDevice[]>([]);
   const [isMidiSupported, setIsMidiSupported] = useState(false);
+  
+  // Callbacks for incoming MIDI messages
+  const [onNoteOn, setOnNoteOn] = useState<((note: number, velocity: number) => void) | null>(null);
+  const [onNoteOff, setOnNoteOff] = useState<((note: number) => void) | null>(null);
+  const [onControlChange, setOnControlChange] = useState<((controller: number, value: number) => void) | null>(null);
 
   useEffect(() => {
     // Check if Web MIDI is supported
@@ -111,18 +122,24 @@ export const useMidi = (): UseMidiReturn => {
       case 0x90: // Note On
         if (data2 > 0) {
           console.log(`Note On: Ch${channel + 1} Note${data1} Vel${data2}`);
-          // Handle note on from hardware
+          if (onNoteOn) {
+            onNoteOn(data1, data2);
+          }
         }
         break;
         
       case 0x80: // Note Off
         console.log(`Note Off: Ch${channel + 1} Note${data1}`);
-        // Handle note off from hardware
+        if (onNoteOff) {
+          onNoteOff(data1);
+        }
         break;
         
       case 0xb0: // Control Change
         console.log(`CC: Ch${channel + 1} Controller${data1} Value${data2}`);
-        // Handle control changes from hardware
+        if (onControlChange) {
+          onControlChange(data1, data2);
+        }
         break;
         
       case 0xf0: // SysEx
@@ -167,6 +184,19 @@ export const useMidi = (): UseMidiReturn => {
     }
   };
 
+  // Setter functions for callbacks
+  const setOnNoteOnCallback = (callback: ((note: number, velocity: number) => void) | null) => {
+    setOnNoteOn(() => callback);
+  };
+
+  const setOnNoteOffCallback = (callback: ((note: number) => void) | null) => {
+    setOnNoteOff(() => callback);
+  };
+
+  const setOnControlChangeCallback = (callback: ((controller: number, value: number) => void) | null) => {
+    setOnControlChange(() => callback);
+  };
+
   return {
     midiAccess,
     connectedDevice,
@@ -176,6 +206,12 @@ export const useMidi = (): UseMidiReturn => {
     sendNoteOff,
     sendControlChange,
     isMidiSupported,
-    availableInputs
+    availableInputs,
+    onNoteOn,
+    onNoteOff,
+    onControlChange,
+    setOnNoteOnCallback,
+    setOnNoteOffCallback,
+    setOnControlChangeCallback
   };
 };
