@@ -4,10 +4,20 @@
 Given the constraint that no hardware modifications are possible (no new buttons, LEDs, or pressure-sensitive components), this document outlines software-only enhancements that can be implemented with the existing hardware.
 
 ## Current Hardware Constraints
-- **Buttons**: Simple on/off mechanical switches (no velocity/pressure sensitivity)
+- **Buttons**: 6x4 matrix = 4x4 main pads (16) + extras (shift, encoder buttons, joystick button)
 - **LEDs**: WS2812B strip only (12 LEDs, no individual pad control)
 - **Microcontroller**: ATmega32U4 with limited processing power
 - **I/O**: Fixed pin configuration, no expandable headers
+
+## Button Layout Analysis
+The 6x4 button matrix should be understood as:
+- **Main Section (4x4)**: 16 primary pads for musical performance/sequencing
+- **Extra Buttons**: Shift button, 4 encoder buttons, joystick button = 6 additional controls
+- **Total**: 22 functional buttons (not 24 - some positions may be unused or duplicated)
+
+This layout supports the standard MIDI controller paradigm where:
+- 4x4 grid handles primary musical input (notes, steps, triggers)
+- Extra buttons provide mode switching, parameter control, and navigation
 
 ## Software-Only Enhancement Opportunities
 
@@ -15,11 +25,13 @@ Given the constraint that no hardware modifications are possible (no new buttons
 **What's Possible**: Create sophisticated sequencing using existing buttons and encoders
 
 #### Step Sequencer Mode
-- Use the 6x4 button matrix as a 16-step or 32-step sequencer (configurable)
-- Encode step data using button combinations or encoder positions
+- Use the 4x4 main pad section (16 buttons) as a 16-step sequencer
+- Use the remaining buttons (shift, encoder buttons, joystick button) for controls/functions
+- Encode step data using button presses with velocity simulation through press duration
 - Implement pattern storage in EEPROM/flash memory
 - Add real-time pattern manipulation via encoders
 - Support for common time signatures (4/4, 3/4, 6/8)
+- Optional 32-step mode using shift layer to access additional steps
 
 #### Pattern Chaining & Variation
 - Store multiple patterns and chain them together
@@ -141,10 +153,10 @@ Given the constraint that no hardware modifications are possible (no new buttons
 ## Implementation Priority (Software-Only)
 
 ### Phase 1: Core Enhancements (High Impact, Low Complexity)
-1. **Step Sequencer Mode** - Use existing buttons for 16 or 32-step pattern creation
+1. **Step Sequencer Mode** - Use 4x4 main pads for 16-step pattern creation, extras for controls
 2. **Scale/Chord Modes** - Add musical intelligence through algorithms
 3. **Enhanced LED Feedback** - Better mode indication and parameter visualization
-4. **Multi-Function Buttons** - Shift layers and context-sensitive behavior
+4. **Multi-Function Buttons** - Shift layers and context-sensitive behavior for the extra buttons
 
 ### Phase 2: Advanced Features (Medium Impact, Medium Complexity)
 5. **Arpeggiator Mode** - Musical pattern generation
