@@ -1,19 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
-import PadGrid from './components/PadGrid';
-import Sequencer from './components/Sequencer';
-import MidiControls from './components/MidiControls';
-import GroupSelector from './components/GroupSelector';
+import { useState, useCallback } from 'react';
 import { useMidi } from './hooks/useMidi';
 import { useBeatBoxState } from './hooks/useBeatBoxState';
 
+// Pad definitions matching the app screenshot
+const PAD_LABELS = [
+  ['CHORD_1', 'CHORD_2', 'CHORD_3', 'CHORD_4'],
+  ['PIANO_1', 'PIANO_2', 'KICK_1', 'BASS_1'],
+  ['BASS_2', 'KICK_2', 'SAMPLE_1', 'BASS_3'],
+  ['SAMPLE_2', 'SAMPLE_3', 'V.LONGSAMPLE', ''],
+];
+
 function App() {
-  const [activeTab, setActiveTab] = useState('performance');
+  const [isPlaying, setIsPlaying] = useState(false);
   
   const { 
-    midiAccess, 
-    connectedDevice, 
-    connectToDevice, 
-    disconnectFromDevice,
     sendNoteOn,
     sendNoteOff,
     isMidiSupported 
@@ -24,19 +24,13 @@ function App() {
     setCurrentGroup,
     activePads,
     setActivePads,
-    sequencerState,
-    setSequencerState,
-    savePattern
   } = useBeatBoxState();
 
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-
   // Handle pad clicks
-  const handlePadClick = useCallback((padIndex: number, group: number) => {
-    const noteNumber = group * 16 + padIndex;
+  const handlePadClick = useCallback((row: number, col: number) => {
+    const padIndex = row * 4 + col;
+    const noteNumber = currentGroup * 16 + padIndex;
     
-    // Toggle pad active state
     setActivePads(prev => {
       const newActive = new Set(prev);
       if (newActive.has(noteNumber)) {
@@ -48,143 +42,137 @@ function App() {
       }
       return newActive;
     });
-  }, [setActivePads, sendNoteOn, sendNoteOff]);
-
-  // Handle sequencer step clicks
-  const handleSeqStepClick = useCallback((step: number) => {
-    setSequencerState(prev => ({
-      ...prev,
-      steps: prev.steps.map((s, i) => i === step ? !s : s)
-    }));
-  }, [setSequencerState]);
-
-  // Handle MIDI device connection
-  const handleDeviceConnect = useCallback(async (deviceId: string) => {
-    try {
-      await connectToDevice(deviceId);
-    } catch (error) {
-      console.error('Failed to connect to device:', error);
-    }
-  }, [connectToDevice]);
-
-  // Sequencer playback logic
-  useEffect(() => {
-    if (!isPlaying) return;
-
-    const interval = setInterval(() => {
-      setCurrentStep(prev => {
-        const nextStep = (prev + 1) % 16;
-        
-        // Trigger notes for active steps in current group
-        if (sequencerState.steps[nextStep]) {
-          const noteNumber = currentGroup * 16 + nextStep;
-          sendNoteOn(noteNumber);
-          
-          // Auto-off after short duration
-          setTimeout(() => sendNoteOff(noteNumber), 100);
-        }
-        
-        return nextStep;
-      });
-    }, sequencerState.tempo ? 60000 / sequencerState.tempo / 4 : 500);
-
-    return () => clearInterval(interval);
-  }, [isPlaying, currentGroup, sequencerState, sendNoteOn, sendNoteOff]);
+  }, [currentGroup, setActivePads, sendNoteOn, sendNoteOff]);
 
   if (!isMidiSupported) {
     return (
-      <div className="App">
-        <div className="header">
-          <h1>BR-BeatBox</h1>
-        </div>
-        <div className="main-content">
-          <div className="midi-panel">
-            <h3>Web MIDI Not Supported</h3>
-            <p>Your browser does not support the Web MIDI API. Please use a modern browser like Chrome, Edge, or Opera.</p>
-          </div>
+      <div className="app">
+        <div style={{ padding: 40, textAlign: 'center' }}>
+          <h2>Web MIDI Not Supported</h2>
+          <p>Please use Chrome, Edge, or Opera for Web MIDI support.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="App">
-      <header className="header">
-        <h1>BR-BeatBox</h1>
-        <div className="midi-status">
-          <div className={`status-indicator ${connectedDevice ? 'connected' : ''}`}></div>
-          <span>{connectedDevice ? connectedDevice.name : 'No Device'}</span>
-        </div>
-      </header>
+    <div className="app">
+      {/* Left Sidebar */}
+      <nav className="sidebar">
+        <div className="sidebar-icon" title="Menu">☰</div>
+        <div className="sidebar-icon active" title="Pads">⊞</div>
+        <div className="sidebar-icon" title="List">☷</div>
+        <div className="sidebar-icon" title="Music">♫</div>
+        <div className="sidebar-icon" title="Settings">⚙</div>
+      </nav>
 
-      <main className="main-content">
-        {/* Page navigation tabs */}
-        <div className="page-tabs">
-          <button 
-            className={`tab ${activeTab === 'performance' ? 'active' : ''}`}
-            onClick={() => setActiveTab('performance')}
-          >
-            Performance
-          </button>
-          <button 
-            className={`tab ${activeTab === 'sequencer' ? 'active' : ''}`}
-            onClick={() => setActiveTab('sequencer')}
-          >
-            Sequencer
-          </button>
-          <button 
-            className={`tab ${activeTab === 'midi' ? 'active' : ''}`}
-            onClick={() => setActiveTab('midi')}
-          >
-            MIDI Settings
-          </button>
+      {/* Main Content */}
+      <main className="main">
+        {/* Top Bar */}
+        <div className="top-bar">
+          <div className="track-speed">
+            <span>TRACK SPEED</span>
+            <select defaultValue="120">
+              <option value="60">60</option>
+              <option value="90">90</option>
+              <option value="120">120</option>
+              <option value="140">140</option>
+              <option value="160">160</option>
+            </select>
+          </div>
+          
+          <div className="transport-controls">
+            <button 
+              className={`transport-btn ${isPlaying ? 'playing' : ''}`}
+              onClick={() => setIsPlaying(!isPlaying)}
+            >
+              {isPlaying ? '⏸' : '▶'}
+            </button>
+            <button className="transport-btn">⏹</button>
+            <button className="transport-btn">⏺</button>
+          </div>
+          
+          <div className="master-volume">
+            <span>MASTER VOLUME</span>
+            <select defaultValue="80">
+              <option value="0">0</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="75">75</option>
+              <option value="100">100</option>
+            </select>
+          </div>
         </div>
 
-        {/* Performance Page */}
-        {activeTab === 'performance' && (
-          <div className="performance-page">
-            <GroupSelector 
-              currentGroup={currentGroup}
-              onGroupChange={setCurrentGroup}
-            />
+        {/* Effect Strip */}
+        <div className="effect-strip">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="effect-knob">
+              <div className="knob-circle" />
+              <span className="knob-label">EFFECT {n}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Content Grid */}
+        <div className="content-grid">
+          {/* Left Panel: PROJECT, XY, GROUPS */}
+          <div className="left-panel">
+            <div className="project-header">
+              <span>PROJECT</span>
+              <span className="edit-icon">✎</span>
+            </div>
             
-            <div className="pad-grid-container">
-              <PadGrid 
-                activePads={activePads}
-                onPadClick={handlePadClick}
-              />
+            <div className="xy-control">
+              <div className="xy-pad" />
+              <span className="xy-label">X/Y</span>
+            </div>
+            
+            <div className="group-selector">
+              {[1, 2, 3, 4].map((g) => (
+                <button
+                  key={g}
+                  className={`group-btn ${currentGroup === g - 1 ? 'active' : ''}`}
+                  onClick={() => setCurrentGroup(g - 1)}
+                >
+                  GROUP {g}
+                </button>
+              ))}
+            </div>
+            
+            <div className="transport-section">
+              <button className="transport-btn-large">
+                <span>▶</span> LOOP
+              </button>
+              <button className="transport-btn-large">CHOKE</button>
+              <button className="transport-btn-large">SHIFT</button>
             </div>
           </div>
-        )}
 
-        {/* Sequencer Page */}
-        {activeTab === 'sequencer' && (
-          <div className="sequencer-page">
-            <div className="sequencer-container">
-              <Sequencer
-                sequencerState={sequencerState}
-                currentStep={currentStep}
-                isPlaying={isPlaying}
-                onStepClick={handleSeqStepClick}
-                onPlayPause={() => setIsPlaying(!isPlaying)}
-                onSavePattern={savePattern}
-              />
+          {/* Right Panel: Pad Grid */}
+          <div className="right-panel">
+            <div className="pad-grid">
+              {PAD_LABELS.map((row, rowIdx) =>
+                row.map((label, colIdx) => {
+                  const padIndex = rowIdx * 4 + colIdx;
+                  const noteNumber = currentGroup * 16 + padIndex;
+                  const isActive = activePads.has(noteNumber);
+                  const isChord = rowIdx === 0; // First row are CHORD pads (teal)
+                  
+                  return (
+                    <div
+                      key={padIndex}
+                      className={`pad ${isChord ? 'chord' : ''} ${isActive ? 'active' : ''}`}
+                      onClick={() => handlePadClick(rowIdx, colIdx)}
+                    >
+                      {label && <span className="pad-label">{label}</span>}
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
-        )}
-
-        {/* MIDI Settings Page */}
-        {activeTab === 'midi' && (
-          <div className="midi-panel">
-            <h3>MIDI Devices</h3>
-            <MidiControls
-              midiAccess={midiAccess}
-              connectedDevice={connectedDevice}
-              onDeviceConnect={handleDeviceConnect}
-              onDeviceDisconnect={disconnectFromDevice}
-            />
-          </div>
-        )}
+        </div>
       </main>
     </div>
   );

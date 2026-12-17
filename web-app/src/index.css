@@ -1,115 +1,278 @@
-/* Rhythmo Lab web recreation — based on app screenshots */
+/* Rhythmo Lab web recreation — faithful duplicate based on app screenshot */
 
 :root {
-  --bg: #17181a;
-  --panel: #232528;
-  --pad-idle: #2e3134;
-  --pad-border: #3a3d40;
-  --text: #e8e8e8;
-  --text-dim: #9a9a9a;
-  --orange: #ff6b35;
-  --red: #e5484d;
-  --teal: #2dd4bf;
-  --green: #4ade80;
-  --yellow: #facc15;
-  --blue: #60a5fa;
+  /* Exact colours from the app screenshot */
+  --bg-yellow: #f0d860;
+  --bg-cream: #f5e6a8;
+  --panel-white: #f0f0f0;
+  --orange: #f09048;
+  --orange-light: #f6ac60;
+  --teal: #489090;
+  --teal-light: #8fb1a6;
+  --red: #f06048;
+  --text-dark: #1a1a1a;
+  --text-light: #ffffff;
+  --border: #d0d0d0;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg-yellow);
+  color: var(--text-dark);
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .app {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 16px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  height: 100vh;
+  width: 100%;
 }
 
-/* ── Header ─────────────────────────────── */
-.header {
+/* ── Left Sidebar ───────────────────────── */
+.sidebar {
+  width: 60px;
+  background: var(--panel-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  gap: 24px;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-dark);
+  font-size: 1.2rem;
+  transition: color 0.15s;
+}
+
+.sidebar-icon:hover { color: var(--orange); }
+.sidebar-icon.active { color: var(--orange); }
+
+/* ── Main Content Area ──────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-yellow);
+  position: relative;
+}
+
+/* ── Top Bar (TRACK SPEED, transport, MASTER VOLUME) ── */
+.top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 4px;
+  padding: 12px 20px;
+  background: var(--bg-cream);
+  border-bottom: 2px solid var(--teal);
 }
 
-.brand {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: var(--text);
-}
-
-.brand .accent { color: var(--orange); }
-
-.midi-status {
+.track-speed {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
-  color: var(--text-dim);
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #555;
+.track-speed select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  font-size: 0.85rem;
 }
 
-.status-dot.connected {
-  background: var(--green);
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
-}
-
-/* ── Tabs ───────────────────────────────── */
-.tabs {
+.transport-controls {
   display: flex;
-  gap: 8px;
-  border-bottom: 1px solid #333;
-  padding-bottom: 0;
+  align-items: center;
+  gap: 12px;
 }
 
-.tab {
-  background: none;
+.transport-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   border: none;
-  color: var(--text-dim);
-  font-size: 0.95rem;
-  font-weight: 600;
-  padding: 10px 18px;
+  background: var(--teal);
+  color: white;
   cursor: pointer;
-  border-bottom: 3px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: transform 0.1s, background 0.15s;
 }
 
-.tab:hover { color: var(--text); }
+.transport-btn:hover { transform: scale(1.1); }
+.transport-btn.playing { background: var(--orange); }
 
-.tab.active {
-  color: var(--orange);
-  border-bottom-color: var(--orange);
+.master-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 
-/* ── Pad grid (Performance page) ────────── */
+.master-volume select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  font-size: 0.85rem;
+}
+
+/* ── Effect Strip (EFFECT 1-4) ──────────── */
+.effect-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--orange);
+  border-bottom: 2px solid var(--red);
+}
+
+.effect-knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.knob-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 3px solid white;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.knob-circle:hover { transform: scale(1.1); }
+
+.knob-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: white;
+}
+
+/* ── Content Grid (PROJECT, XY, GROUPS, PADS) ── */
+.content-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+  padding: 20px;
+  overflow: auto;
+}
+
+/* Left column: PROJECT, XY, GROUPS */
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.project-header {
+  background: var(--teal);
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.project-header .edit-icon {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.xy-control {
+  background: var(--teal-light);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.xy-pad {
+  width: 120px;
+  height: 120px;
+  background: var(--teal);
+  border-radius: 8px;
+  cursor: crosshair;
+  position: relative;
+}
+
+.xy-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.group-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group-btn {
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--orange-light);
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.group-btn.active {
+  background: white;
+  border-color: var(--orange);
+}
+
+.group-btn:hover:not(.active) {
+  background: var(--orange);
+  color: white;
+}
+
+/* Right column: Pad grid */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .pad-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
-  padding: 8px 0;
 }
 
 .pad {
-  aspect-ratio: 1.35;
-  border-radius: 14px;
-  background: var(--pad-idle);
-  border: 1px solid var(--pad-border);
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--orange);
+  border: 2px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,306 +284,70 @@ body {
 
 .pad:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .pad:active, .pad.active {
   transform: translateY(1px) scale(0.97);
+  background: var(--red);
 }
-
-/* Group colours — active state uses red/orange like the app */
-.pad.group-0.active { background: var(--red); border-color: var(--red); box-shadow: 0 0 18px rgba(229, 72, 77, 0.5); }
-.pad.group-1.active { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 18px rgba(255, 107, 53, 0.5); }
-
-/* Inactive pads get subtle group tint on the left edge */
-.pad.group-0 { border-left: 4px solid var(--teal); }
-.pad.group-1 { border-left: 4px solid var(--green); }
-.pad.group-2 { border-left: 4px solid var(--yellow); }
-.pad.group-3 { border-left: 4px solid var(--blue); }
 
 .pad-label {
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  font-weight: 600;
-}
-
-.pad.active .pad-label { color: rgba(255, 255, 255, 0.9); }
-
-/* ── Group selector row ─────────────────── */
-.group-row {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-}
-
-.group-chip {
-  padding: 8px 22px;
-  border-radius: 20px;
-  border: 2px solid #444;
-  background: var(--panel);
-  color: var(--text-dim);
+  font-size: 0.7rem;
   font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.group-chip.active { border-color: var(--orange); color: var(--orange); }
-.group-chip:hover:not(.active) { border-color: #666; color: var(--text); }
-
-/* ── Sequencer page ─────────────────────── */
-.sequencer-panel {
-  background: var(--panel);
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.seq-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.transport {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.play-btn {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: none;
-  background: var(--orange);
-  color: #fff;
-  font-size: 1.1rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.1s, background 0.15s;
-}
-
-.play-btn:hover { transform: scale(1.08); }
-.play-btn.playing { background: var(--green); }
-
-.stop-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: #444;
-  color: #fff;
-  cursor: pointer;
-}
-
-.stop-btn:hover { background: #555; }
-
-.tempo-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #2a2c2f;
-  padding: 8px 14px;
-  border-radius: 10px;
-}
-
-.tempo-box input[type="range"] {
-  width: 110px;
-  accent-color: var(--orange);
-}
-
-.tempo-value {
-  color: var(--orange);
-  font-weight: 700;
-  min-width: 64px;
-  text-align: right;
-  font-size: 0.9rem;
-}
-
-.seq-grid {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 6px;
-}
-
-.seq-step {
-  aspect-ratio: 1;
-  border-radius: 8px;
-  background: #2e3134;
-  border: 1px solid #3a3d40;
-  cursor: pointer;
-  transition: all 0.1s;
-}
-
-.seq-step:hover { border-color: #666; }
-
-.seq-step.on {
-  background: var(--orange);
-  border-color: var(--orange);
-  box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
-}
-
-.seq-step.current {
-  background: var(--green);
-  border-color: var(--green);
-  box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
-}
-
-.seq-step.beat-marker:not(.on):not(.current) {
-  background: #35383b;
-}
-
-.pattern-row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.pattern-input {
-  flex: 1;
-  min-width: 160px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid #444;
-  background: #2a2c2f;
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-.pattern-input:focus { outline: none; border-color: var(--orange); }
-
-.btn {
-  padding: 10px 20px;
-  border-radius: 10px;
-  border: none;
-  background: var(--orange);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: transform 0.1s, opacity 0.15s;
-}
-
-.btn:hover { transform: translateY(-1px); }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-
-.btn.ghost {
-  background: #2a2c2f;
-  border: 1px solid #444;
-  color: var(--text-dim);
-}
-
-.btn.ghost:hover { color: var(--text); border-color: #666; }
-
-.pattern-list {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pattern-chip {
-  padding: 6px 14px;
-  border-radius: 16px;
-  background: #2a2c2f;
-  border: 1px solid #444;
-  color: var(--text-dim);
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.pattern-chip.active { border-color: var(--orange); color: var(--orange); }
-.pattern-chip:hover:not(.active) { color: var(--text); }
-
-/* ── Sampler page ───────────────────────── */
-.sampler-panel {
-  background: var(--panel);
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.sample-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.sample-card {
-  background: #2a2c2f;
-  border: 1px solid #3a3d40;
-  border-radius: 10px;
-  padding: 14px;
+  color: white;
   text-align: center;
-  cursor: pointer;
-  transition: all 0.15s;
 }
 
-.sample-card:hover { border-color: var(--teal); }
-.sample-card.playing { border-color: var(--orange); box-shadow: 0 0 12px rgba(255, 107, 53, 0.3); }
-
-.sample-name {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  font-weight: 600;
+/* Special pads (CHORD_1-4 are teal) */
+.pad.chord {
+  background: var(--teal);
 }
 
-/* ── MIDI panel ─────────────────────────── */
-.midi-panel {
-  background: var(--panel);
-  border-radius: 14px;
-  padding: 20px;
+.pad.chord.active {
+  background: var(--red);
 }
 
-.device-list {
+/* ── Transport Section (LOOP, CHOKE, SHIFT) ── */
+.transport-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-.device-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #2a2c2f;
-  border: 1px solid #3a3d40;
-  border-radius: 10px;
-  padding: 12px 16px;
+.transport-btn-large {
+  padding: 16px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--orange-light);
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.device-item:hover { border-color: var(--orange); }
-.device-item.connected { border-color: var(--green); }
-
-.device-name { font-weight: 600; font-size: 0.9rem; }
-.device-meta { font-size: 0.75rem; color: var(--text-dim); }
-
-.section-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.hint {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  line-height: 1.5;
+.transport-btn-large:hover {
+  background: var(--orange);
+  color: white;
 }
 
 /* ── Responsive ─────────────────────────── */
-@media (max-width: 600px) {
-  .pad-grid { gap: 8px; }
-  .seq-grid { grid-template-columns: repeat(8, 1fr); }
-  .app { padding: 10px; }
+@media (max-width: 768px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar {
+    width: 50px;
+  }
+  
+  .pad-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
