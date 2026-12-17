@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { FileManager } from './FileManager';
 
 export function SamplerPage() {
   const [samples, setSamples] = useState<Array<{ name: string; url: string; duration: number }>>([]);
@@ -127,6 +128,8 @@ export function SamplerPage() {
           <p>💡 Tip: You can record multiple samples and assign them to different pads for varied performances.</p>
         </div>
       </div>
+
+      <FileManager />
     </div>
   );
 }

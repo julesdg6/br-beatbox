@@ -781,3 +781,152 @@ body {
   min-width: 60px;
   text-align: center;
 }
+
+/* ── File Manager ─────────────────────── */
+.file-manager {
+  background: var(--panel-white);
+  padding: 20px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.file-manager-header {
+  background: var(--teal);
+  color: white;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.file-manager-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.3rem;
+}
+
+.file-manager-header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 0.9rem;
+}
+
+.file-section {
+  margin-bottom: 24px;
+}
+
+.file-section h3 {
+  margin-top: 0;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.upload-controls {
+  margin-bottom: 16px;
+}
+
+.upload-btn, .import-btn {
+  padding: 10px 20px;
+  background: var(--teal);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.upload-btn:hover, .import-btn:hover {
+  background: #3a7070;
+}
+
+.samples-list, .presets-list {
+  margin-top: 12px;
+}
+
+.samples-list h4, .presets-list h4 {
+  margin: 0 0 8px 0;
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}
+
+.sample-item, .preset-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: white;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+
+.sample-name, .preset-name {
+  font-weight: 700;
+  flex: 1;
+}
+
+.sample-preview {
+  height: 32px;
+  flex: 2;
+}
+
+.preset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.preset-date {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.preset-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.load-btn, .export-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.load-btn {
+  background: var(--orange);
+  color: white;
+}
+
+.export-btn {
+  background: var(--teal-light);
+  color: white;
+}
+
+.preset-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.preset-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.save-preset-btn {
+  padding: 8px 16px;
+  background: var(--orange);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
