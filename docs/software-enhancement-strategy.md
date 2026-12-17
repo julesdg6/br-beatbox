@@ -15,10 +15,11 @@ Given the constraint that no hardware modifications are possible (no new buttons
 **What's Possible**: Create sophisticated sequencing using existing buttons and encoders
 
 #### Step Sequencer Mode
-- Use the 6x4 button matrix as a 24-step sequencer
+- Use the 6x4 button matrix as a 16-step or 32-step sequencer (configurable)
 - Encode step data using button combinations or encoder positions
 - Implement pattern storage in EEPROM/flash memory
 - Add real-time pattern manipulation via encoders
+- Support for common time signatures (4/4, 3/4, 6/8)
 
 #### Pattern Chaining & Variation
 - Store multiple patterns and chain them together
@@ -140,7 +141,7 @@ Given the constraint that no hardware modifications are possible (no new buttons
 ## Implementation Priority (Software-Only)
 
 ### Phase 1: Core Enhancements (High Impact, Low Complexity)
-1. **Step Sequencer Mode** - Use existing buttons for pattern creation
+1. **Step Sequencer Mode** - Use existing buttons for 16 or 32-step pattern creation
 2. **Scale/Chord Modes** - Add musical intelligence through algorithms
 3. **Enhanced LED Feedback** - Better mode indication and parameter visualization
 4. **Multi-Function Buttons** - Shift layers and context-sensitive behavior
