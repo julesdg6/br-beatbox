@@ -26,18 +26,29 @@ Clean-room implementation of the Rhythmo BeatBox firmware for ATmega32U4 (Teensy
 1. Install PlatformIO: https://platformio.org/install
 2. Or use Arduino IDE with Teensyduino addon
 
-### Using PlatformIO
+### Using PlatformIO (Recommended)
 
 ```bash
 cd firmware
-pio run
+pio run                    # Build the project
+pio run --target upload    # Flash to Teensy 2.0
+pio device monitor         # Open serial monitor
 ```
+
+PlatformIO will automatically install all required dependencies:
+- Encoder library (paulstroke/Encoder)
+- MIDI library (feilipu/Teensy-MIDI)
+- Adafruit NeoPixel library
 
 ### Using Arduino IDE
 
 1. Open `src/main.cpp` in Arduino IDE
 2. Select board: "Teensy 2.0"
-3. Upload
+3. Install required libraries via Library Manager:
+   - Encoder by Paul Stoffregen
+   - MIDI Library by Forty Seven Effects
+   - Adafruit NeoPixel
+4. Upload
 
 ## Pin Configuration
 
