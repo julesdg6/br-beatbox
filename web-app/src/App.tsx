@@ -7,6 +7,8 @@ import { useMidi } from './hooks/useMidi';
 import { useBeatBoxState } from './hooks/useBeatBoxState';
 
 function App() {
+  const [activeTab, setActiveTab] = useState('performance');
+  
   const { 
     midiAccess, 
     connectedDevice, 
@@ -93,10 +95,10 @@ function App() {
     return (
       <div className="App">
         <div className="header">
-          <h1>BR-BeatBox Web App</h1>
+          <h1>BR-BeatBox</h1>
         </div>
         <div className="main-content">
-          <div className="control-panel">
+          <div className="midi-panel">
             <h3>Web MIDI Not Supported</h3>
             <p>Your browser does not support the Web MIDI API. Please use a modern browser like Chrome, Edge, or Opera.</p>
           </div>
@@ -108,7 +110,7 @@ function App() {
   return (
     <div className="App">
       <header className="header">
-        <h1>BR-BeatBox Web App</h1>
+        <h1>BR-BeatBox</h1>
         <div className="midi-status">
           <div className={`status-indicator ${connectedDevice ? 'connected' : ''}`}></div>
           <span>{connectedDevice ? connectedDevice.name : 'No Device'}</span>
@@ -116,18 +118,64 @@ function App() {
       </header>
 
       <main className="main-content">
-        <GroupSelector 
-          currentGroup={currentGroup}
-          onGroupChange={setCurrentGroup}
-        />
-        
-        <PadGrid 
-          activePads={activePads}
-          onPadClick={handlePadClick}
-        />
-        
-        <div className="controls">
-          <div className="control-panel">
+        {/* Page navigation tabs */}
+        <div className="page-tabs">
+          <button 
+            className={`tab ${activeTab === 'performance' ? 'active' : ''}`}
+            onClick={() => setActiveTab('performance')}
+          >
+            Performance
+          </button>
+          <button 
+            className={`tab ${activeTab === 'sequencer' ? 'active' : ''}`}
+            onClick={() => setActiveTab('sequencer')}
+          >
+            Sequencer
+          </button>
+          <button 
+            className={`tab ${activeTab === 'midi' ? 'active' : ''}`}
+            onClick={() => setActiveTab('midi')}
+          >
+            MIDI Settings
+          </button>
+        </div>
+
+        {/* Performance Page */}
+        {activeTab === 'performance' && (
+          <div className="performance-page">
+            <GroupSelector 
+              currentGroup={currentGroup}
+              onGroupChange={setCurrentGroup}
+            />
+            
+            <div className="pad-grid-container">
+              <PadGrid 
+                activePads={activePads}
+                onPadClick={handlePadClick}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Sequencer Page */}
+        {activeTab === 'sequencer' && (
+          <div className="sequencer-page">
+            <div className="sequencer-container">
+              <Sequencer
+                sequencerState={sequencerState}
+                currentStep={currentStep}
+                isPlaying={isPlaying}
+                onStepClick={handleSeqStepClick}
+                onPlayPause={() => setIsPlaying(!isPlaying)}
+                onSavePattern={savePattern}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* MIDI Settings Page */}
+        {activeTab === 'midi' && (
+          <div className="midi-panel">
             <h3>MIDI Devices</h3>
             <MidiControls
               midiAccess={midiAccess}
@@ -136,19 +184,7 @@ function App() {
               onDeviceDisconnect={disconnectFromDevice}
             />
           </div>
-          
-          <div className="control-panel">
-            <h3>Sequencer</h3>
-            <Sequencer
-              sequencerState={sequencerState}
-              currentStep={currentStep}
-              isPlaying={isPlaying}
-              onStepClick={handleSeqStepClick}
-              onPlayPause={() => setIsPlaying(!isPlaying)}
-              onSavePattern={savePattern}
-            />
-          </div>
-        </div>
+        )}
       </main>
     </div>
   );

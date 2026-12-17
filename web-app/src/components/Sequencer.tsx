@@ -32,7 +32,36 @@ const Sequencer: React.FC<SequencerProps> = ({
 
   return (
     <div>
-      <div className="sequencer">
+      <div className="sequencer-header">
+        <h3 style={{ color: '#ff6b35', margin: 0 }}>16-Step Sequencer</h3>
+        <div className="transport-controls">
+          <button
+            className={`play-button ${isPlaying ? 'playing' : ''}`}
+            onClick={onPlayPause}
+          >
+            {isPlaying ? '⏸' : '▶'}
+          </button>
+          <div className="tempo-control">
+            <span style={{ color: '#ccc', fontSize: '0.9rem' }}>Tempo:</span>
+            <input
+              type="range"
+              min="60"
+              max="200"
+              value={sequencerState.tempo}
+              onChange={(e) => {
+                // This would update the tempo in the parent component
+                console.log('Tempo change:', e.target.value);
+              }}
+              className="tempo-slider"
+            />
+            <span style={{ color: '#ff6b35', fontWeight: 'bold', minWidth: '40px' }}>
+              {sequencerState.tempo} BPM
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div className="sequencer-grid">
         {sequencerState.steps.map((isActive, index) => (
           <div
             key={index}
@@ -42,53 +71,22 @@ const Sequencer: React.FC<SequencerProps> = ({
         ))}
       </div>
       
-      <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-        <button
-          className="button"
-          onClick={onPlayPause}
-        >
-          {isPlaying ? '⏸ Pause' : '▶ Play'}
-        </button>
-        
+      <div className="pattern-controls">
         <input
           type="text"
           placeholder="Pattern name"
           value={patternName}
           onChange={(e) => setPatternName(e.target.value)}
-          style={{
-            padding: '0.5rem',
-            border: '1px solid #555',
-            borderRadius: '4px',
-            background: '#333',
-            color: 'white',
-            flex: 1
-          }}
+          className="pattern-input"
         />
         
         <button
-          className="button secondary"
+          className="button"
           onClick={handleSave}
           disabled={!patternName.trim()}
         >
-          💾 Save
+          💾 Save Pattern
         </button>
-      </div>
-      
-      <div style={{ marginTop: '1rem' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#ccc' }}>
-          Tempo: {sequencerState.tempo} BPM
-        </label>
-        <input
-          type="range"
-          min="60"
-          max="200"
-          value={sequencerState.tempo}
-          onChange={(e) => {
-            // This would update the tempo in the parent component
-            console.log('Tempo change:', e.target.value);
-          }}
-          style={{ width: '100%' }}
-        />
       </div>
     </div>
   );
